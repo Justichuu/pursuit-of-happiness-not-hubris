@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import List
@@ -50,6 +52,31 @@ SECRET_SHAPES = (
         r"(?i)\b(?:seed phrase|recovery phrase|private key|password|token)"
         r"\s*[:=]\s*(?!none\b|not\b|\[)[^\r\n]{8,}"
     ),
+)
+
+# A tool is an instrument, not an author. Machine authorship must not ride into
+# a file, a commit or a pull request page, even when a tool adds it by default.
+# A human co-author is credited; only these names and addresses are refused.
+AI_NAMES = (
+    r"\b(?:claude|anthropic|openai|chatgpt|gpt-?\d[\w.]*|codex|"
+    r"cursor(?: ?agent)?|copilot|gemini|aider)\b"
+)
+AI_ADDRESSES = (
+    r"(?:@(?:anthropic\.com|openai\.com|cursor\.com|cursor\.sh)\b"
+    r"|\bcursoragent@|\bcopilot@github\.com\b)"
+)
+ATTRIBUTION_SHAPES = (
+    re.compile(
+        r"(?im)^\s*(?:co-authored-by|signed-off-by):.*(?:"
+        + AI_NAMES + "|" + AI_ADDRESSES + ")"
+    ),
+    re.compile(r"(?im)^\W*generated (?:with|by)\b.*" + AI_NAMES),
+    re.compile(r"(?im)^\s*(?:claude|codex|cursor)-session:"),
+    re.compile(r"(?i)\b(?:claude\.com/claude-code|claude\.ai/code)\b"),
+    re.compile(r"CURSOR_AGENT_PR_BODY_(?:BEGIN|END)"),
+)
+AI_IDENTITY = re.compile(
+    r"(?i)^(?:" + AI_NAMES + r")\s*<|" + AI_ADDRESSES
 )
 
 
@@ -105,6 +132,52 @@ def validate_public_file(path: Path, failures: List[str]) -> None:
         fail(relative, "private-path-marker", failures)
     if any(pattern.search(text) for pattern in SECRET_SHAPES):
         fail(relative, "secret-shaped-value", failures)
+    if carries_attribution(text):
+        fail(relative, "ai-attribution", failures)
+
+
+def carries_attribution(text: str) -> bool:
+    """Report whether text carries a machine authorship shape."""
+    return any(pattern.search(text) for pattern in ATTRIBUTION_SHAPES)
+
+
+def validate_commits(revision_range: str, failures: List[str]) -> int:
+    """Check every commit in a range for machine authors and trailers."""
+    try:
+        log = subprocess.run(
+            ["git", "-c", "i18n.logOutputEncoding=UTF-8", "log",
+             "--format=%h%x00%an <%ae>%x00%cn <%ce>%x00%B%x1e",
+             revision_range],
+            cwd=ROOT, capture_output=True, check=True,
+        ).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.CalledProcessError):
+        fail(revision_range, "commit-range-unreadable", failures)
+        return 0
+    count = 0
+    for record in log.split("\x1e"):
+        record = record.strip("\n")
+        if not record:
+            continue
+        count += 1
+        short, author, committer, message = record.split("\x00", 3)
+        if AI_IDENTITY.search(author) or AI_IDENTITY.search(committer):
+            fail("commit " + short, "ai-author-or-committer", failures)
+        if carries_attribution(message):
+            fail("commit " + short, "ai-attribution-in-message", failures)
+    return count
+
+
+def validate_pull_request(event_path: str, failures: List[str]) -> None:
+    """Check a pull request's title and body from a GitHub event file."""
+    try:
+        event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        fail("pull request", "event-unreadable", failures)
+        return
+    request = event.get("pull_request") or {}
+    for field in ("title", "body"):
+        if carries_attribution(request.get(field) or ""):
+            fail("pull request " + field, "ai-attribution", failures)
 
 
 def validate_book(failures: List[str]) -> None:
@@ -279,6 +352,37 @@ def report(failures: List[str], file_count: int) -> int:
     return 0
 
 
+def option(argv: List[str], name: str) -> str:
+    """Return the value after a command-line option, or an empty string."""
+    if name in argv and argv.index(name) + 1 < len(argv):
+        return argv[argv.index(name) + 1]
+    return ""
+
+
+def validate_history(argv: List[str], failures: List[str]) -> int:
+    """Check commits and a pull request instead of the file tree."""
+    checked = 0
+    if "--commits" in argv:
+        revision_range = option(argv, "--commits")
+        if not revision_range:
+            fail("--commits", "range-missing", failures)
+        else:
+            checked = validate_commits(revision_range, failures)
+    if "--pull-request" in argv:
+        event_path = option(argv, "--pull-request")
+        if not event_path:
+            fail("--pull-request", "event-path-missing", failures)
+        else:
+            validate_pull_request(event_path, failures)
+    if failures:
+        print("History validation failed:")
+        for item in failures:
+            print(f"- {item}")
+        return 1
+    print(f"History validation passed for {checked} commits.")
+    return 0
+
+
 def main(argv: List[str]) -> int:
     """Run the complete public-tree validation."""
     if "--voices" in argv:
@@ -287,6 +391,8 @@ def main(argv: List[str]) -> int:
         return 0
 
     failures: List[str] = []
+    if "--commits" in argv or "--pull-request" in argv:
+        return validate_history(argv, failures)
     files = public_files()
     actual = {path.relative_to(ROOT).as_posix() for path in files}
     validate_inventory(actual, failures)

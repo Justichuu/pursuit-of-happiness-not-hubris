@@ -17,6 +17,8 @@ jobs:
         python-version: ["3.8", "3.9", "3.10"]
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
@@ -27,5 +29,11 @@ jobs:
         python -m pip install pylint
     - name: Validate the public tree
       run: python validate.py
+    - name: Refuse machine authorship in commits and the pull request page
+      if: github.event_name == 'pull_request'
+      run: >-
+        python validate.py
+        --commits "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+        --pull-request "$GITHUB_EVENT_PATH"
     - name: Analyze Python quality
       run: python -m pylint validate.py

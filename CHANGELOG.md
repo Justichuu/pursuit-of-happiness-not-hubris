@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- The validator refuses machine authorship: an AI author or committer, an AI
+  co-author or sign-off trailer, a "Generated with" footer, a session link, or
+  an agent block in a pull request body. Pull requests check their commits and
+  their page in CI. Human co-authors are unaffected. A tool may add these lines
+  by default; the check holds on its own instead of relying on anyone to
+  remember.
+
 - Opened Dramedy, Andromedy, and Ironic humor as voice-separated chapters in
   the same Markdown page format as the ego chapter: selected lines stay in
   Justichuu's voice, citations and the 17-second reply stay in AI voice.

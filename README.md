@@ -44,8 +44,17 @@ python validate.py
 ```
 
 It checks the required public files, text encoding, publication boundaries,
-secret-shaped values, voice separation, and the project's no-long-dash rule. It
-reports only the file and failed rule, never the suspected value.
+secret-shaped values, machine authorship, voice separation, and the project's
+no-long-dash rule. It reports only the file and failed rule, never the suspected
+value.
+
+A tool is an instrument, not an author. Commits and pull request pages are
+checked too, on every pull request, and a machine author, trailer, footer or
+session link fails the check. A human co-author is always welcome:
+
+```text
+python validate.py --commits main..HEAD
+```
 
 To see how many words belong to each voice:
 
