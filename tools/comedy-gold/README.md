@@ -71,11 +71,11 @@ Set-Location tools\comedy-gold   # from the repository root
 python cli.py init private
 
 # Run only when the owner intentionally chooses a source to import.
-python cli.py import-source private C:\path\to\chosen-source.txt `
+python cli.py import-source private "<chosen-source.txt>" `
   --source-date 2026-08-27 --label "Private owner label"
 
 # Copy candidate.template.json somewhere private, fill in source offsets, then:
-python cli.py append-candidate private C:\path\to\candidate.json
+python cli.py append-candidate private "<candidate.json>"
 
 # Validate everything and print the digest the owner must review.
 python cli.py validate private
