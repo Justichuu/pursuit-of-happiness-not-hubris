@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
+- 2026-12-14 [R] Renamed the README section "Two authors, never blended" to
+  "Separated voices, never blended" and said that contributors with a
+  writing-voice row may add passages, as VOICES.md and CONTRIBUTORS.md already
+  say. Added the Python requirement, a pointer to tools/comedy-gold, and its
+  test command to the README.
+- 2026-12-14 [R] Corrected the Comedy Gold tool pages: the miner and the
+  smelter are two windows, `Miner.exe` is built by `Build Miner.bat` and is not
+  in the repository, the Novel Vault is an external program that is not
+  included, the candidate template needs a real source_id and state, a visible
+  source date is required, and the pictures page has three pictures.
 - Opened Dramedy, Andromedy, and Ironic humor as voice-separated chapters in
   the same Markdown page format as the ego chapter: selected lines stay in
   Justichuu's voice, citations and the 17-second reply stay in AI voice.
