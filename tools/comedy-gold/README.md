@@ -38,12 +38,18 @@ The detailed editorial rules are in [POLICY.md](POLICY.md).
 
 ## Miner (the shovel)
 
-This is the only extra window. It finds public idea headings for the Comedy Gold
-part of the book. It does not publish the book and it does not pay anyone.
+This tool includes a miner window (`mine_gui.py`) and a separate smelter window
+(`smelt_gui.py`, started by `Smelter.bat`). The miner finds public idea headings
+for the Comedy Gold part of the book. It does not publish the book and it does
+not pay anyone.
 
 ```
-Miner.exe
+python cli.py mine
 ```
+
+On Windows with the .NET SDK, `Build Miner.bat` builds `Miner.exe`. Keep it
+beside `mine_gui.py`; it only starts that window. `Miner.exe` is not part of
+this repository.
 
 Run it in a folder. It creates `.mined` there and writes `.ore` files into one
 folder per ore (gold, silver, copper, bronze, tin, dirt). Each `.ore` is the
@@ -52,10 +58,11 @@ chuusmeltit is a different app. The miner only sends copies if `chuusmeltit`
 is already next to it.
 
 Piles land in `.mined\` (gold first, dirt last). Lead is not mined. Lead is the
-final product: a buyer puts factory gold bars into the existing Novel Vault
-(the lead safe already in this workshop). If we can mine gold, we cannot make
-lead. `LeadSafe.bat` only seals one factory-refined bar from `.refined`. It will
-not take a miner card or a smelter bar, and it does not open the vault. Pictures:
+final product. `LeadSafe.bat` checks a bar under `.refined` and seals it into an
+external `..\novel\Novel Vault.exe` if that is installed (it is not included in
+this repository; without it, only the `--check` option works). If we can mine
+gold, we cannot make lead. It will not take a miner card or a smelter bar, and
+it does not open the vault. Pictures:
 `Pictures.bat` or `diagrams\flows.html`. You still import a source and approve
 an exact bite before a line is in the book.
 
@@ -71,11 +78,12 @@ Set-Location tools\comedy-gold   # from the repository root
 python cli.py init private
 
 # Run only when the owner intentionally chooses a source to import.
-python cli.py import-source private C:\path\to\chosen-source.txt `
+python cli.py import-source private "<chosen-source.txt>" `
   --source-date 2026-08-27 --label "Private owner label"
 
-# Copy candidate.template.json somewhere private, fill in source offsets, then:
-python cli.py append-candidate private C:\path\to\candidate.json
+# Copy candidate.template.json somewhere private, set source_id, offsets, and
+# state ("Include" or "Redact"), then:
+python cli.py append-candidate private "<candidate.json>"
 
 # Validate everything and print the digest the owner must review.
 python cli.py validate private

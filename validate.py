@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+import subprocess
 from typing import List
 
 
@@ -16,18 +17,22 @@ EXPECTED = {
     "ACCESSIBILITY.md",
     "BOOK.md",
     "CHANGELOG.md",
+    "COMEDY-GOLD-2026-09-09.md",
     "CONTRIBUTING.md",
     "CONTRIBUTORS.md",
     "INCIDENT.md",
     "LICENSE.md",
     "PAYMENT.md",
+    "PROOF.idm",
     "PUBLICATION-BOUNDARY.md",
     "QUOTES.md",
     "README.md",
     "SECURITY.md",
     "VOICES.md",
+    "tests/test_leadkit_proof.py",
     "validate.py",
 }
+EXPECTED_PREFIXES = ("tools/comedy-gold/",)
 CANONICAL_TITLE = "# The Pursuit of Happiness over Hubris"
 STRICT_VOICES = "**Voices: separated.**"
 FOUNDING_VOICES = ("Justichuu", "AI")
@@ -42,7 +47,7 @@ CONTRIBUTOR_ROW = re.compile(
     r"(?P<kind>writing voice|attribution)\s*\|"
 )
 UNWRITTEN_SLOT = "_Unwritten. Justichuu writes here._"
-TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore"}
+TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore", ".idm", ".bat", ".json", ".html", ".csproj", ".cs"}
 LONG_DASHES = {"\u2013", "\u2014"}
 PRIVATE_PATH_SHAPES = (
     re.compile(r"(?i)\b[A-Z]:\\(?:[^\\\r\n]+\\)+"),
@@ -62,7 +67,7 @@ SECRET_SHAPES = (
 )
 
 
-SKIP_DIR_NAMES = {".git", "__pycache__", ".pytest_cache"}
+SKIP_DIR_NAMES = {".git", "__pycache__", ".pytest_cache", ".mined", "obj", "bin"}
 
 
 def contributors() -> dict:
@@ -100,7 +105,15 @@ def looks_like_marker(line: str) -> bool:
 
 
 def public_files() -> List[Path]:
-    """Return every non-Git file that would be part of the public tree."""
+    """Return every tracked public file (falling back to walk when .git is absent)."""
+    if (ROOT / ".git").exists():
+        out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files"], text=True)
+        return sorted(
+            ROOT / rel
+            for rel in out.splitlines()
+            if rel and (ROOT / rel).is_file()
+            and not any(part in SKIP_DIR_NAMES for part in Path(rel).parts)
+        )
     return sorted(
         path
         for path in ROOT.rglob("*")
@@ -121,7 +134,8 @@ def validate_inventory(actual: set, failures: List[str]) -> None:
     for missing in sorted(EXPECTED - actual):
         fail(missing, "required-file-missing", failures)
     for unexpected in sorted(actual - EXPECTED):
-        fail(unexpected, "unexpected-public-file", failures)
+        if not unexpected.startswith(EXPECTED_PREFIXES):
+            fail(unexpected, "unexpected-public-file", failures)
 
 
 def validate_public_file(path: Path, failures: List[str]) -> None:

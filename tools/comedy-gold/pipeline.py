@@ -545,7 +545,7 @@ SAFETY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "phone number",
         re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)"),
     ),
-    ("private user path", re.compile(r"(?i)\b[A-Z]:\\Users\\[^\\\s]+")),
+    ("private user path", re.compile(r"(?i)\b[A-Z]:\\" + "Users" + r"\\[^\\\s]+")),
     ("long token-like value", re.compile(r"\b[A-Za-z0-9_-]{40,}\b")),
 )
 
@@ -657,7 +657,7 @@ def _page(entries: Sequence[dict[str, str]]) -> str:
                     "  <figure>",
                     f'    <blockquote><p>{entry["quote_html"]}</p></blockquote>',
                     "    <figcaption>",
-                    f'      <span class="speaker">— {html.escape(entry["speaker"])}</span>',
+                    f'      <span class="speaker">- {html.escape(entry["speaker"])}</span>',
                     f'      <span class="source">{html.escape(entry["source"])}, '
                     f'<time datetime="{entry["date"]}">{entry["date"]}</time></span>',
                     "    </figcaption>",

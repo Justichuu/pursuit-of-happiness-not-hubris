@@ -85,8 +85,8 @@ release performed separately by the owner.
 
 Use a speaker label and source attribution that are truthful and safe to make
 public. Do not imply that an AI quote is the owner's quote, or that the owner's
-quote came from an AI. A visible source date is optional, but if provided it must
-be the source date recorded in the private ledger.
+quote came from an AI. A visible source date is required and must match the
+source date recorded in the private ledger.
 
 Cuts, redactions, and supplied context must not manufacture a claim or remove a
 qualification essential to the joke's meaning. When uncertain, use

@@ -37,7 +37,8 @@ See [PUBLICATION-BOUNDARY.md](PUBLICATION-BOUNDARY.md) for the complete rule.
 
 ## Verify this checkout
 
-The validator has no third-party dependencies:
+The validator needs Python 3 and no third-party packages. The repository's CI
+runs it on Python 3.11, 3.12, and 3.13.
 
 ```text
 python validate.py
@@ -53,6 +54,10 @@ To see how many words belong to each voice:
 python validate.py --voices
 ```
 
+The folder [tools/comedy-gold](tools/comedy-gold/README.md) holds a local
+quote-curation tool with its own tests. To run them, change into that folder and
+run `python -m unittest discover -s tests -v`.
+
 ## License and contributions
 
 Released original text is offered under
@@ -65,13 +70,15 @@ merge or payment. Paid terms must be explicit and accepted before paid work is
 merged. Read [CONTRIBUTING.md](CONTRIBUTING.md), [PAYMENT.md](PAYMENT.md), and
 the pull-request template before offering substantial work.
 
-## Two authors, never blended
+## Separated voices, never blended
 
-Justichuu writes the book. An AI assistant contributes labeled passages. In any
+Justichuu writes the book. An AI assistant contributes labeled passages. Anyone
+with a writing-voice row in [CONTRIBUTORS.md](CONTRIBUTORS.md) may add passages
+under their own name. In any
 chapter that declares separated voices, every paragraph names its speaker, and
-neither author writes inside the other's blocks. Slots reserved for Justichuu
-stay visibly unwritten until he writes them, because a ghostwritten passage
-under his name would be the exact failure this book is about.
+no voice writes inside another voice's blocks. Slots reserved for Justichuu
+stay visibly unwritten until Justichuu writes them, because a ghostwritten
+passage under that name would be the exact failure this book is about.
 
 The full rule is in [VOICES.md](VOICES.md), and the validator enforces it.
 
