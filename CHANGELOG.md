@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 2026-12-16: Took the Comedy Gold tools and the Comedy Gold selection tray
+  (COMEDY-GOLD-2026-09-09.md) off main. An auto-save had published them on 22
+  Nov without the human selection PUBLICATION-BOUNDARY.md asks for, so
+  `python validate.py` failed. They remain in git history. The validator now
+  also allows PROOF.idm and its LeadKit test, kept in every Justichuu repo.
+- 2026-12-16: CI tests on Python 3.10, 3.12 and 3.14. GitHub's Ubuntu 26.04
+  runners no longer offer 3.8 or 3.9, so those jobs failed before running.
 - Opened Dramedy, Andromedy, and Ironic humor as voice-separated chapters in
   the same Markdown page format as the ego chapter: selected lines stay in
   Justichuu's voice, citations and the 17-second reply stay in AI voice.
