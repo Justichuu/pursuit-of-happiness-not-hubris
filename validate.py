@@ -21,11 +21,13 @@ EXPECTED = {
     "INCIDENT.md",
     "LICENSE.md",
     "PAYMENT.md",
+    "PROOF.idm",
     "PUBLICATION-BOUNDARY.md",
     "QUOTES.md",
     "README.md",
     "SECURITY.md",
     "VOICES.md",
+    "tests/test_leadkit_proof.py",
     "validate.py",
 }
 CANONICAL_TITLE = "# The Pursuit of Happiness over Hubris"
@@ -42,7 +44,7 @@ CONTRIBUTOR_ROW = re.compile(
     r"(?P<kind>writing voice|attribution)\s*\|"
 )
 UNWRITTEN_SLOT = "_Unwritten. Justichuu writes here._"
-TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore"}
+TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore", ".idm"}
 LONG_DASHES = {"\u2013", "\u2014"}
 PRIVATE_PATH_SHAPES = (
     re.compile(r"(?i)\b[A-Z]:\\(?:[^\\\r\n]+\\)+"),
