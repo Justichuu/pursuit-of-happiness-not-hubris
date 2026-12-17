@@ -48,6 +48,8 @@ TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore", ".idm"}
 LONG_DASHES = {"\u2013", "\u2014"}
 PRIVATE_PATH_SHAPES = (
     re.compile(r"(?i)\b[A-Z]:\\(?:[^\\\r\n]+\\)+"),
+    re.compile(r"(?i)\b[A-Z]:/(?!/)"),  # a drive written with a forward slash
+    re.compile(r"(?:^|[\s(`'\"])/home/[^/\s]+"),  # a Linux home folder
     re.compile(
         r"(?i)(?:^|[\\/])(?:users?|private|secrets?|vault|working)"
         r"(?:[\\/]|$)"
