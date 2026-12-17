@@ -11,6 +11,7 @@ from typing import List
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     ".gitignore",
+    ".github/dependabot.yml",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/pylint.yml",
     "ACCESSIBILITY.md",
