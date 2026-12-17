@@ -55,7 +55,10 @@ PRIVATE_PATH_SHAPES = (
 )
 SECRET_SHAPES = (
     re.compile(r"-----BEGIN(?: [A-Z]+)? PRIVATE KEY-----"),
-    re.compile(r"\b(?:ghp|github_pat|sk)-[A-Za-z0-9_]{16,}\b"),
+    # GitHub tokens join with an underscore (ghp_, gho_, github_pat_); API keys
+    # such as sk-ant-... and sk-proj-... carry hyphens after the prefix.
+    re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{22,}"
+               r"|sk-[A-Za-z0-9_-]{16,})"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(
         r"(?i)\b(?:seed phrase|recovery phrase|private key|password|token)"
