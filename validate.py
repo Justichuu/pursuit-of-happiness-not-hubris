@@ -28,6 +28,7 @@ EXPECTED = {
     "SECURITY.md",
     "VOICES.md",
     "tests/test_leadkit_proof.py",
+    "tests/test_validate.py",
     "validate.py",
 }
 CANONICAL_TITLE = "# The Pursuit of Happiness over Hubris"

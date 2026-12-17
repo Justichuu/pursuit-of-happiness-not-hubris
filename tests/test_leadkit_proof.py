@@ -25,6 +25,10 @@ def _load_prove():
     spec = importlib.util.spec_from_file_location("leadkit_prove", PROVE_PY)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    try:
+        mod._load_tools()   # iDoMath and Abacussy, from the built kit or the folders beside LeadKit
+    except FileNotFoundError as e:
+        pytest.skip(f"U: LeadKit found, but not its tools ({e.filename}); build the kit or set LEADKIT_HOME")
     return mod
 
 
