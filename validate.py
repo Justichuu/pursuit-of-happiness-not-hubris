@@ -11,7 +11,9 @@ from typing import List
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     ".gitignore",
+    ".gitleaks.toml",
     ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/workflows/leak-scan.yml",
     ".github/workflows/pylint.yml",
     "ACCESSIBILITY.md",
     "BOOK.md",
@@ -44,7 +46,7 @@ CONTRIBUTOR_ROW = re.compile(
     r"(?P<kind>writing voice|attribution)\s*\|"
 )
 UNWRITTEN_SLOT = "_Unwritten. Justichuu writes here._"
-TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore", ".idm"}
+TEXT_SUFFIXES = {".md", ".py", ".yml", ".toml", ".gitignore", ".idm"}
 LONG_DASHES = {"\u2013", "\u2014"}
 PRIVATE_PATH_SHAPES = (
     re.compile(r"(?i)\b[A-Z]:\\(?:[^\\\r\n]+\\)+"),
