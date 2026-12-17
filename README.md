@@ -47,6 +47,12 @@ It checks the required public files, text encoding, publication boundaries,
 secret-shaped values, voice separation, and the project's no-long-dash rule. It
 reports only the file and failed rule, never the suspected value.
 
+The validator's own rules have tests, which need pytest:
+
+```text
+python -m pytest tests
+```
+
 To see how many words belong to each voice:
 
 ```text

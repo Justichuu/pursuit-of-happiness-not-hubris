@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- 2026-12-17: The validator now catches GitHub tokens in their real form
+  (ghp_, github_pat_) and hyphenated keys (sk-ant-, sk-proj-), which its old
+  pattern missed, and drive paths written with forward slashes and Linux
+  home folders. Tests for its rules are in tests/test_validate.py; CI runs
+  them on Ubuntu and Windows. Dependabot watches the workflow's actions.
 - 2026-12-16: Took the Comedy Gold tools and the Comedy Gold selection tray
   (COMEDY-GOLD-2026-09-09.md) off main. An auto-save had published them on 22
   Nov without the human selection PUBLICATION-BOUNDARY.md asks for, so

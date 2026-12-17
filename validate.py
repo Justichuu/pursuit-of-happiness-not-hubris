@@ -11,6 +11,7 @@ from typing import List
 ROOT = Path(__file__).resolve().parent
 EXPECTED = {
     ".gitignore",
+    ".github/dependabot.yml",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/pylint.yml",
     "ACCESSIBILITY.md",
@@ -28,6 +29,7 @@ EXPECTED = {
     "SECURITY.md",
     "VOICES.md",
     "tests/test_leadkit_proof.py",
+    "tests/test_validate.py",
     "validate.py",
 }
 CANONICAL_TITLE = "# The Pursuit of Happiness over Hubris"
@@ -48,6 +50,8 @@ TEXT_SUFFIXES = {".md", ".py", ".yml", ".gitignore", ".idm"}
 LONG_DASHES = {"\u2013", "\u2014"}
 PRIVATE_PATH_SHAPES = (
     re.compile(r"(?i)\b[A-Z]:\\(?:[^\\\r\n]+\\)+"),
+    re.compile(r"(?i)\b[A-Z]:/(?!/)"),  # a drive written with a forward slash
+    re.compile(r"(?:^|[\s(`'\"])/home/[^/\s]+"),  # a Linux home folder
     re.compile(
         r"(?i)(?:^|[\\/])(?:users?|private|secrets?|vault|working)"
         r"(?:[\\/]|$)"
@@ -55,7 +59,10 @@ PRIVATE_PATH_SHAPES = (
 )
 SECRET_SHAPES = (
     re.compile(r"-----BEGIN(?: [A-Z]+)? PRIVATE KEY-----"),
-    re.compile(r"\b(?:ghp|github_pat|sk)-[A-Za-z0-9_]{16,}\b"),
+    # GitHub tokens join with an underscore (ghp_, gho_, github_pat_); API keys
+    # such as sk-ant-... and sk-proj-... carry hyphens after the prefix.
+    re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{22,}"
+               r"|sk-[A-Za-z0-9_-]{16,})"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(
         r"(?i)\b(?:seed phrase|recovery phrase|private key|password|token)"
