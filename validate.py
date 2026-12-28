@@ -28,6 +28,7 @@ EXPECTED = {
     "SECURITY.md",
     "VOICES.md",
     "tests/test_leadkit_proof.py",
+    "tests/test_validate.py",
     "validate.py",
 }
 CANONICAL_TITLE = "# The Pursuit of Happiness over Hubris"
@@ -38,9 +39,15 @@ FOUNDING_VOICES = ("Justichuu", "AI")
 # opening a pull request and the validator learns about them from the same row
 # a reader sees. An unregistered marker is a failure, not silently ignored
 # prose: quietly dropping it is how somebody ends up signing as somebody else.
-VOICE_MARKER = re.compile(r"^\*\*Voice: (?P<name>[A-Za-z0-9 .'-]{1,40})\.\*\*$")
+# Latin letters only, accents included: a Cyrillic letter that looks Latin would let
+# somebody register a name that reads as another person's.
+NAME = r"(?P<name>[A-Za-z0-9\u00c0-\u017f .'-]{1,40})"
+VOICE_MARKER = re.compile(r"^\*\*Voice: " + NAME + r"\.\*\*$")
+MARKER_START = re.compile(r"(?i)^[>\s]*[*_]{1,3}\s*Voice\s*[*_]*\s*:")
+# As a browser ends them: "<!-->" and "--!>" close a comment too.
+WHOLE_LINE_COMMENT = re.compile(r"^(?:<!--(?!-?>)(?:(?!--!?>).)*-->\s*)+$")
 CONTRIBUTOR_ROW = re.compile(
-    r"^\|\s*(?P<name>[A-Za-z0-9 .'-]{1,40})\s*\|\s*"
+    r"^\|\s*" + NAME + r"\s*\|\s*"
     r"(?P<kind>writing voice|attribution)\s*\|"
 )
 UNWRITTEN_SLOT = "_Unwritten. Justichuu writes here._"
@@ -52,10 +59,15 @@ PRIVATE_PATH_SHAPES = (
         r"(?i)(?:^|[\\/])(?:users?|private|secrets?|vault|working)"
         r"(?:[\\/]|$)"
     ),
+    re.compile(r"(?i)/home/[a-z]"),
 )
 SECRET_SHAPES = (
     re.compile(r"-----BEGIN(?: [A-Z]+)? PRIVATE KEY-----"),
-    re.compile(r"\b(?:ghp|github_pat|sk)-[A-Za-z0-9_]{16,}\b"),
+    # GitHub, Anthropic, OpenAI, Stripe, Slack and Google keys, then older sk- keys
+    # and npm. The last two take no hyphens, so sk-folding-cube is only a CSS class.
+    re.compile(r"\b(?:gh[pousr]_|github_pat_|sk-(?:ant|proj|svcacct|admin|or)-|"
+               r"[sr]k_(?:live|test)_|whsec_|xox[abeprs]-|AIza)[A-Za-z0-9_-]{16,}"),
+    re.compile(r"\bsk-[A-Za-z0-9_]{16,}|\bnpm_[A-Za-z0-9]{36}"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(
         r"(?i)\b(?:seed phrase|recovery phrase|private key|password|token)"
@@ -97,8 +109,8 @@ def voice_of(line: str, register: dict) -> str:
 
 
 def looks_like_marker(line: str) -> bool:
-    """True for marker-shaped text, registered or not."""
-    return VOICE_MARKER.match(line) is not None
+    """True for marker-shaped text, registered or not, well formed or not."""
+    return MARKER_START.match(line) is not None
 
 
 def public_files() -> List[Path]:
@@ -106,7 +118,7 @@ def public_files() -> List[Path]:
     return sorted(
         path
         for path in ROOT.rglob("*")
-        if path.is_file()
+        if (path.is_file() or path.is_symlink())
         and not any(
             part in SKIP_DIR_NAMES for part in path.relative_to(ROOT).parts
         )
@@ -212,7 +224,12 @@ def voice_blocks(body: List[str], register: dict = None) -> tuple:
         elif looks_like_marker(line):
             # Marker shaped, but nobody by that name has a writing row. Report
             # it rather than letting it fall through and read as prose.
+            # It also ends the passage above, so nobody is credited with what follows.
             unregistered.append(line)
+            if voice is not None:
+                blocks.append((voice, held))
+            voice = None
+            held = []
         elif line.startswith("#"):
             if voice is not None:
                 blocks.append((voice, held))
@@ -229,8 +246,8 @@ def voice_blocks(body: List[str], register: dict = None) -> tuple:
 
 
 def prose_of(block: List[str]) -> List[str]:
-    """Drop single-line HTML comments so only authored prose remains."""
-    return [line for line in block if not line.startswith("<!--")]
+    """Drop lines that are one whole HTML comment; text beside one stays."""
+    return [line for line in block if not WHOLE_LINE_COMMENT.match(line)]
 
 
 def validate_voice_rules(relative: str, body: List[str],

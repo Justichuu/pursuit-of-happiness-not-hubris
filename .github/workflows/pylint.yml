@@ -27,5 +27,7 @@ jobs:
         python -m pip install pylint
     - name: Validate the public tree
       run: python validate.py
+    - name: Test the validator
+      run: python -m unittest tests/test_validate.py
     - name: Analyze Python quality
       run: python -m pylint validate.py

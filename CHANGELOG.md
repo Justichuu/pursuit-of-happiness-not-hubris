@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- 2026-12-28: The validator now sees real GitHub, Anthropic, OpenAI, Stripe, Slack,
+  npm and Google key shapes. It looked for a hyphen where GitHub uses an
+  underscore, so a pasted key passed. Linux home folders now count as private paths.
+- 2026-12-28: Text beside a comment in a reserved slot now fails. A voice marker
+  that is malformed or not registered now ends the passage above it, so its words
+  are not counted under another name. Accented Latin names can be registered.
+  Links to folders and broken links are reported too.
 - 2026-12-16: Took the Comedy Gold tools and the Comedy Gold selection tray
   (COMEDY-GOLD-2026-09-09.md) off main. An auto-save had published them on 22
   Nov without the human selection PUBLICATION-BOUNDARY.md asks for, so
