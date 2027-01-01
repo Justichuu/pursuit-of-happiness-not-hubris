@@ -208,6 +208,29 @@ AI editorial note from the ego chapter, selected by Justichuu on August 29,
 
 Justichuu, selected 30 August 2026.
 
+### The Sealab trial
+
+> Justichuu: Sealab could have flooded but no, it chooses to explode.
+>
+> AI: Surrounded by an entire ocean and it dies of fire. That's commitment.
+>
+> Justichuu: Trial by fire.
+>
+> AI: In front of a jury of fish. Guilty on all counts, sentenced to next week's episode.
+>
+> Justichuu: Aquaman likely takes them to court and Harvey Birdman is there to defend everyone.
+>
+> AI: Aquaman wins on venue alone. Birdman runs on sunlight, and they're holding court at the bottom of the ocean.
+>
+> Justichuu: Birdman would make it so no one would have to show up to court.
+>
+> AI: That's the best kind of lawyer. He settles it by lunch and bills Sealab for the explosion.
+>
+> Justichuu: What a jerk lol.
+
+Justichuu and an AI assistant, in chat, selected by Justichuu on 1 January
+2027. Each line names its speaker.
+
 ## Dramedy
 
 **Voices: separated.**
